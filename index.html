@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAVID Fitness Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --strava-orange: #FC4C02;
+      --strava-orange-hover: #E34402;
+      --bg-main: #F7F7FA;
+      --bg-card: #FFFFFF;
+      --text-primary: #242428;
+      --text-secondary: #6D6D78;
+      --border-color: #E6E6EB;
+    }
+    body.dark {
+      --bg-main: #121215;
+      --bg-card: #1C1C21;
+      --text-primary: #F4F4F6;
+      --text-secondary: #9E9EA8;
+      --border-color: #2E2E36;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .font-brand {
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+    }
+    .btn-orange {
+      background-color: var(--strava-orange);
+      color: #FFFFFF;
+      font-weight: 600;
+      transition: background-color 0.15s;
+    }
+    .btn-orange:hover {
+      background-color: var(--strava-orange-hover);
+    }
+    .text-orange-brand {
+      color: var(--strava-orange);
+    }
+    .border-orange-brand {
+      border-color: var(--strava-orange);
+    }
+    .bg-orange-brand {
+      background-color: var(--strava-orange);
+    }
+    .nav-tab {
+      border-bottom: 3px solid transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 1rem 0.5rem;
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      border-bottom-color: var(--strava-orange);
+      color: var(--text-primary);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4C4CC;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b" style="background-color: var(--bg-card); border-color: var(--border-color);">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+      <!-- Left: Custom DAVID Logo & Tabs -->
+      <div class="flex items-center space-x-6">
+        <a href="#" onclick="switchView('feed')" class="flex items-center space-x-2.5 group">
+          <!-- Custom Geometric 'D' Athletic SVG Logo -->
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <rect width="40" height="40" rx="8" fill="#FC4C02"/>
+            <path d="M11 9H21.5C27.8513 9 32 13.4772 32 20C32 26.5228 27.8513 31 21.5 31H11V9Z" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M16.5 15V25H20.8C23.8 25 26 23.1 26 20C26 16.9 23.8 15 20.8 15H16.5Z" fill="white"/>
+            <path d="M7 20H14L16 17.5L18.5 22.5L20.5 20H24" stroke="#FC4C02" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="leading-none">
+            <span class="font-brand font-extrabold text-2xl tracking-tight uppercase block" style="color: #FC4C02;">DAVID</span>
+            <span class="text-[10px] font-bold tracking-widest uppercase block" style="color: var(--text-secondary);">Fitness Tracker</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center space-x-5">
+          <button onclick="switchView('feed')" id="tab-feed" class="nav-tab active">Dashboard</button>
+          <button onclick="switchView('log')" id="tab-log" class="nav-tab">Training Log</button>
+          <button onclick="switchView('challenges')" id="tab-challenges" class="nav-tab">Challenges</button>
+        </nav>
+      </div>
+
+      <!-- Right: Actions, Theme, Upload Photo & Avatar -->
+      <div class="flex items-center space-x-3">
+        <button onclick="openRecordModal()" class="btn-orange px-3.5 py-1.5 rounded text-sm flex items-center space-x-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Record / Log</span>
+        </button>
+
+        <button onclick="exportDataJSON()" title="Download JSON Backup" class="p-2 rounded hover:bg-black/5 dark:hover:bg-white/10 text-xs font-semibold border" style="border-color: var(--border-color);">
+          Export JSON
+        </button>
+
+        <button onclick="toggleDarkMode()" title="Toggle Dark Mode" class="p-2 rounded hover:bg-black/5 dark:hover:bg-white/10" style="color: var(--text-secondary);">
+          <svg id="theme-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- Avatar & Photo Upload Trigger -->
+        <div class="relative flex items-center space-x-2 pl-2 border-l" style="border-color: var(--border-color);">
+          <label for="avatar-upload" class="cursor-pointer flex items-center space-x-2 group" title="Click to upload David's personal photo">
+            <img id="nav-avatar" src="" alt="David" class="w-8 h-8 rounded-full object-cover ring-2 ring-transparent group-hover:ring-[#FC4C02] transition" />
+            <span class="hidden sm:inline text-xs font-semibold group-hover:text-[#FC4C02]">Change Photo</span>
+          </label>
+          <input type="file" id="avatar-upload" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Sub-nav -->
+    <div class="flex md:hidden justify-around border-t text-xs" style="border-color: var(--border-color);">
+      <button onclick="switchView('feed')" id="mob-tab-feed" class="nav-tab active py-2.5">Dashboard</button>
+      <button onclick="switchView('log')" id="mob-tab-log" class="nav-tab py-2.5">Training Log</button>
+      <button onclick="switchView('challenges')" id="mob-tab-challenges" class="nav-tab py-2.5">Challenges</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Strava Layout -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- VIEW: DASHBOARD FEED -->
+    <div id="view-feed" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Athlete Profile Card & Weekly Goal (3 cols) -->
+      <aside class="lg:col-span-3 space-y-5">
+        <!-- Athlete Card -->
+        <div class="card overflow-hidden">
+          <div class="h-16 bg-gradient-to-r from-[#FC4C02] to-[#ff7a3d]"></div>
+          <div class="px-4 pb-5 text-center relative">
+            <label for="avatar-upload" class="cursor-pointer inline-block -mt-10 relative group">
+              <img id="profile-avatar" src="" alt="David" class="w-20 h-20 rounded-full object-cover border-4 mx-auto shadow-md" style="border-color: var(--bg-card);" />
+              <span class="absolute bottom-0 right-0 bg-[#FC4C02] text-white p-1.5 rounded-full shadow text-xs opacity-90 group-hover:scale-110 transition" title="Upload Personal Image">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
+            </label>
+            <h2 class="font-bold text-lg mt-2" id="athlete-name-display">David</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Ibadan, Nigeria • Pro Athlete</p>
+
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t text-center" style="border-color: var(--border-color);">
+              <div>
+                <div class="text-[11px]" style="color: var(--text-secondary);">Following</div>
+                <div class="font-bold text-sm">48</div>
+              </div>
+              <div class="border-x" style="border-color: var(--border-color);">
+                <div class="text-[11px]" style="color: var(--text-secondary);">Followers</div>
+                <div class="font-bold text-sm">132</div>
+              </div>
+              <div>
+                <div class="text-[11px]" style="color: var(--text-secondary);">Activities</div>
+                <div class="font-bold text-sm" id="stat-total-activities">0</div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t text-left" style="border-color: var(--border-color);">
+              <div class="text-[11px] uppercase font-semibold tracking-wider" style="color: var(--text-secondary);">Latest Activity</div>
+              <div id="latest-activity-snippet" class="text-xs font-medium mt-1 truncate">Morning Tempo Run • Dec 8</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Goal Card -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm uppercase tracking-wider">This Week</h3>
+            <button onclick="editWeeklyGoal()" class="text-xs text-orange-brand hover:underline font-medium">Edit Goal</button>
+          </div>
+          <div class="flex items-baseline justify-between mb-1.5">
+            <span class="font-brand text-3xl font-bold" id="weekly-km-current">0.0 km</span>
+            <span class="text-xs" style="color: var(--text-secondary);">of <span id="weekly-km-target">40</span> km goal</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
+            <div id="weekly-progress-bar" class="h-full bg-[#FC4C02] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t text-xs" style="border-color: var(--border-color);">
+            <div>
+              <span style="color: var(--text-secondary);">Moving Time</span>
+              <div class="font-bold text-sm mt-0.5" id="weekly-time">0h 0m</div>
+            </div>
+            <div>
+              <span style="color: var(--text-secondary);">Elevation Gain</span>
+              <div class="font-bold text-sm mt-0.5" id="weekly-elev">0 m</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Activity Feed (6 cols) -->
+      <section class="lg:col-span-6 space-y-4">
+        <!-- Filter Bar -->
+        <div class="card p-3 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Activity Feed:</span>
+            <select id="feed-filter" onchange="renderFeed()" class="text-xs font-semibold bg-transparent border rounded px-2 py-1" style="border-color: var(--border-color);">
+              <option value="ALL">All Sports</option>
+              <option value="Run">Runs</option>
+              <option value="Ride">Rides</option>
+              <option value="WeightTraining">Strength / Gym</option>
+            </select>
+          </div>
+          <button onclick="openRecordModal()" class="text-xs font-semibold text-orange-brand hover:underline">+ Add Workout</button>
+        </div>
+
+        <!-- Feed Container -->
+        <div id="activity-feed-list" class="space-y-4"></div>
+      </section>
+
+      <!-- Right Column: Challenges & Trophy Case (3 cols) -->
+      <aside class="lg:col-span-3 space-y-5">
+        <!-- Active Challenges -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm uppercase tracking-wider">Challenges</h3>
+            <button onclick="switchView('challenges')" class="text-xs text-orange-brand hover:underline font-medium">View All</button>
+          </div>
+          <div id="sidebar-challenges" class="space-y-4"></div>
+        </div>
+
+        <!-- Trophy Case / PRs -->
+        <div class="card p-4">
+          <h3 class="font-bold text-sm uppercase tracking-wider mb-3">Trophy Case & PRs</h3>
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold shrink-0">5K</div>
+              <div>
+                <div class="font-bold">Fastest 5K</div>
+                <div style="color: var(--text-secondary);">22:14 • 4:27 /km</div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-full bg-orange-100 text-[#FC4C02] flex items-center justify-center font-bold shrink-0">10K</div>
+              <div>
+                <div class="font-bold">Fastest 10K</div>
+                <div style="color: var(--text-secondary);">47:05 • 4:42 /km</div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold shrink-0">MAX</div>
+              <div>
+                <div class="font-bold">Longest Ride</div>
+                <div style="color: var(--text-secondary);">42.5 km • 380m elev</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- VIEW: TRAINING LOG -->
+    <div id="view-log" class="hidden space-y-4">
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-brand text-2xl font-bold uppercase">David's Training Log</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Complete history of logged workouts and metrics</p>
+          </div>
+          <button onclick="openRecordModal()" class="btn-orange px-4 py-2 rounded text-sm">+ Log Workout</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b text-xs uppercase" style="border-color: var(--border-color); color: var(--text-secondary);">
+                <th class="py-2.5 px-3">Sport</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Title</th>
+                <th class="py-2.5 px-3">Distance</th>
+                <th class="py-2.5 px-3">Time</th>
+                <th class="py-2.5 px-3">Elevation</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="training-log-tbody" class="divide-y" style="border-color: var(--border-color);"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: CHALLENGES -->
+    <div id="view-challenges" class="hidden space-y-4">
+      <div class="card p-5">
+        <h2 class="font-brand text-2xl font-bold uppercase mb-1">Monthly Challenges</h2>
+        <p class="text-xs mb-5" style="color: var(--text-secondary);">Automatically tracks progress from David's logged runs and rides.</p>
+        <div id="full-challenges-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RECORD / LOG WORKOUT MODAL -->
+  <div id="record-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+        <h3 class="font-brand text-xl font-bold uppercase">Record or Log Activity</h3>
+        <button onclick="closeRecordModal()" class="text-lg font-bold px-2" style="color: var(--text-secondary);">&times;</button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 border-b text-xs font-bold uppercase" style="border-color: var(--border-color);">
+        <button id="mode-manual-btn" onclick="setModalMode('manual')" class="py-2.5 bg-[#FC4C02] text-white">Manual Entry</button>
+        <button id="mode-live-btn" onclick="setModalMode('live')" class="py-2.5" style="color: var(--text-secondary);">Live Stopwatch</button>
+      </div>
+
+      <!-- Live Stopwatch Section -->
+      <div id="live-tracker-box" class="hidden p-5 text-center space-y-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-orange-brand">Live GPS / Timer Session</div>
+        <div class="font-brand text-5xl font-extrabold tracking-tight" id="live-timer-display">00:00:00</div>
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto text-sm">
+          <div class="p-2 rounded border" style="border-color: var(--border-color);">
+            <div class="text-[11px]" style="color: var(--text-secondary);">Est. Distance</div>
+            <div class="font-bold" id="live-dist-display">0.00 km</div>
+          </div>
+          <div class="p-2 rounded border" style="border-color: var(--border-color);">
+            <div class="text-[11px]" style="color: var(--text-secondary);">Calories</div>
+            <div class="font-bold" id="live-cal-display">0 kcal</div>
+          </div>
+        </div>
+        <div class="flex justify-center space-x-3 pt-2">
+          <button id="live-start-btn" onclick="toggleLiveTimer()" class="btn-orange px-5 py-2 rounded text-sm">Start Workout</button>
+          <button onclick="finishLiveTimer()" class="px-4 py-2 rounded text-sm font-semibold border" style="border-color: var(--border-color);">Use Session Data</button>
+        </div>
+      </div>
+
+      <!-- Manual / Save Form -->
+      <form id="activity-form" onsubmit="saveActivity(event)" class="p-5 space-y-3.5 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Sport Type</label>
+            <select id="act-type" class="w-full border rounded px-3 py-2 bg-transparent" style="border-color: var(--border-color);">
+              <option value="Run">Run</option>
+              <option value="Ride">Ride</option>
+              <option value="WeightTraining">Weight Training</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Date</label>
+            <input type="date" id="act-date" required class="w-full border rounded px-3 py-2 bg-transparent" style="border-color: var(--border-color);" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Workout Title</label>
+          <input type="text" id="act-title" placeholder="e.g., Afternoon Hill Repeats" required class="w-full border rounded px-3 py-2 bg-transparent" style="border-color: var(--border-color);" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Distance (km)</label>
+            <input type="number" step="0.1" min="0" id="act-dist" value="5.0" required class="w-full border rounded px-3 py-2 bg-transparent" style="border-color: var(--border-color);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Duration (mins)</label>
+            <input type="number" min="1" id="act-mins" value="28" required class="w-full border rounded px-3 py-2 bg-transparent" style="border-color: var(--border-color);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Elevation (m)</label>
+            <input type="number" min="0" id="act-elev" value="45" required class="w-full border rounded px-3 py-2 bg-transparent" style="border-color: var(--border-color);" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Attach Workout Photo (Optional)</label>
+          <input type="file" id="act-photo" accept="image/*" class="w-full text-xs border rounded p-1.5" style="border-color: var(--border-color);" />
+        </div>
+
+        <div class="pt-2 flex justify-end space-x-2">
+          <button type="button" onclick="closeRecordModal()" class="px-4 py-2 rounded border text-xs font-semibold" style="border-color: var(--border-color);">Cancel</button>
+          <button type="submit" class="btn-orange px-5 py-2 rounded text-xs">Save Activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Default SVG placeholder avatar for David until he uploads his own photo
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect width="120" height="120" fill="#242428"/>
+        <circle cx="60" cy="44" r="22" fill="#FC4C02"/>
+        <path d="M22 108c0-21 17-36 38-36s38 15 38 36" fill="#FC4C02"/>
+        <text x="60" y="51" font-family="Arial, sans-serif" font-weight="bold" font-size="20" fill="#FFFFFF" text-anchor="middle">D</text>
+      </svg>
+    `);
+
+    const STORAGE_KEY = "david_fitness_tracker_v1";
+
+    const DEFAULT_STATE = {
+      athleteName: "David",
+      avatar: DEFAULT_AVATAR,
+      weeklyGoalKm: 40,
+      darkMode: false,
+      activities: [
+        {
+          id: "act_1",
+          type: "Run",
+          title: "Morning Tempo Run",
+          date: "2026-12-08",
+          distanceKm: 8.4,
+          durationMins: 42,
+          elevationM: 85,
+          kudos: 14,
+          kudosGiven: false,
+          photo: null,
+          routePoints: "10,65 35,45 65,52 95,25 130,35 165,18 190,40",
+          comments: [
+            { author: "Sarah K.", text: "Strong pace this morning!" }
+          ]
+        },
+        {
+          id: "act_2",
+          type: "Ride",
+          title: "Evening Endurance Loop",
+          date: "2026-12-06",
+          distanceKm: 24.1,
+          durationMins: 55,
+          elevationM: 125,
+          kudos: 21,
+          kudosGiven: true,
+          photo: null,
+          routePoints: "10,50 45,20 90,22 135,55 170,30 190,50",
+          comments: []
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert("Storage limit reached. Try using a smaller photo.");
+      }
+    }
+
+    // Personal Photo Upload & Auto-Resize
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 250;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          state.avatar = canvas.toDataURL("image/jpeg", 0.85);
+          persistState();
+          syncUI();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncUI() {
+      if (state.darkMode) document.body.classList.add("dark");
+      else document.body.classList.remove("dark");
+
+      document.getElementById("nav-avatar").src = state.avatar || DEFAULT_AVATAR;
+      document.getElementById("profile-avatar").src = state.avatar || DEFAULT_AVATAR;
+      document.getElementById("stat-total-activities").textContent = state.activities.length;
+
+      if (state.activities.length > 0) {
+        const latest = state.activities[0];
+        document.getElementById("latest-activity-snippet").textContent = `${latest.title} • ${latest.date}`;
+      }
+
+      // Weekly stats
+      const totalKm = state.activities.reduce((sum, a) => sum + Number(a.distanceKm), 0);
+      const totalMins = state.activities.reduce((sum, a) => sum + Number(a.durationMins), 0);
+      const totalElev = state.activities.reduce((sum, a) => sum + Number(a.elevationM), 0);
+
+      document.getElementById("weekly-km-current").textContent = `${totalKm.toFixed(1)} km`;
+      document.getElementById("weekly-km-target").textContent = state.weeklyGoalKm;
+      const pct = Math.min(100, (totalKm / state.weeklyGoalKm) * 100);
+      document.getElementById("weekly-progress-bar").style.width = `${pct}%`;
+
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      document.getElementById("weekly-time").textContent = `${hrs}h ${mins}m`;
+      document.getElementById("weekly-elev").textContent = `${totalElev} m`;
+
+      renderFeed();
+      renderChallenges(totalKm, totalElev);
+      renderTrainingLog();
+    }
+
+    function formatPaceOrSpeed(act) {
+      if (act.type === "Run" && act.distanceKm > 0) {
+        const paceDec = act.durationMins / act.distanceKm;
+        const pMin = Math.floor(paceDec);
+        const pSec = Math.round((paceDec - pMin) * 60).toString().padStart(2, "0");
+        return { label: "Pace", value: `${pMin}:${pSec} /km` };
+      } else if (act.type === "Ride" && act.durationMins > 0) {
+        const speed = (act.distanceKm / (act.durationMins / 60)).toFixed(1);
+        return { label: "Avg Speed", value: `${speed} km/h` };
+      }
+      return { label: "Calories", value: `${Math.round(act.durationMins * 8.5)} kcal` };
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("activity-feed-list");
+      const filter = document.getElementById("feed-filter").value;
+      const filtered = filter === "ALL" ? state.activities : state.activities.filter(a => a.type === filter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card p-8 text-center text-sm" style="color: var(--text-secondary);">No activities logged for this filter yet. Click <strong>+ Record / Log</strong> to add one!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(act => {
+        const metric = formatPaceOrSpeed(act);
+        const sportBadge = act.type === "Run" ? "🏃 Run" : act.type === "Ride" ? "🚴 Ride" : "🏋️ Strength";
+        return `
+          <article class="card p-5 space-y-4">
+            <!-- Header with David's Avatar -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <img src="${state.avatar || DEFAULT_AVATAR}" alt="David" class="w-10 h-10 rounded-full object-cover" />
+                <div>
+                  <div class="font-bold text-sm">David</div>
+                  <div class="text-xs" style="color: var(--text-secondary);">${act.date} • ${sportBadge}</div>
+                </div>
+              </div>
+              <button onclick="deleteActivity('${act.id}')" title="Delete activity" class="text-xs hover:text-red-500" style="color: var(--text-secondary);">Delete</button>
+            </div>
+
+            <!-- Title -->
+            <div>
+              <h3 class="font-bold text-lg">${escapeHTML(act.title)}</h3>
+            </div>
+
+            <!-- Strava 3-Metric Row -->
+            <div class="grid grid-cols-3 gap-4 py-2 border-y" style="border-color: var(--border-color);">
+              <div>
+                <div class="text-[11px] uppercase" style="color: var(--text-secondary);">Distance</div>
+                <div class="font-brand text-2xl font-bold">${Number(act.distanceKm).toFixed(1)} km</div>
+              </div>
+              <div>
+                <div class="text-[11px] uppercase" style="color: var(--text-secondary);">${metric.label}</div>
+                <div class="font-brand text-2xl font-bold">${metric.value}</div>
+              </div>
+              <div>
+                <div class="text-[11px] uppercase" style="color: var(--text-secondary);">Time</div>
+                <div class="font-brand text-2xl font-bold">${act.durationMins}m</div>
+              </div>
+            </div>
+
+            <!-- Optional Workout Photo or Simulated GPS Route Map -->
+            ${act.photo ? `
+              <div class="rounded overflow-hidden border" style="border-color: var(--border-color);">
+                <img src="${act.photo}" alt="Workout photo" class="w-full max-h-72 object-cover" />
+              </div>
+            ` : `
+              <div class="rounded p-3 border relative overflow-hidden" style="border-color: var(--border-color); background: linear-gradient(135deg, rgba(252,76,2,0.06), rgba(252,76,2,0.01));">
+                <div class="flex justify-between text-[10px] font-semibold uppercase mb-1" style="color: var(--text-secondary);">
+                  <span>GPS Route Telemetry • Elev +${act.elevationM}m</span>
+                  <span class="text-orange-brand">Verified</span>
+                </div>
+                <svg viewBox="0 0 200 75" class="w-full h-20">
+                  <polyline fill="none" stroke="#FC4C02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${act.routePoints || '10,60 50,30 100,45 150,20 190,35'}" />
+                  <circle cx="10" cy="60" r="3.5" fill="#22c55e" />
+                  <circle cx="190" cy="35" r="3.5" fill="#FC4C02" />
+                </svg>
+              </div>
+            `}
+
+            <!-- Kudos & Comments Footer -->
+            <div class="pt-1 flex items-center justify-between text-xs">
+              <div class="flex items-center space-x-4">
+                <button onclick="toggleKudos('${act.id}')" class="flex items-center space-x-1.5 font-semibold px-2.5 py-1 rounded border transition ${act.kudosGiven ? 'border-[#FC4C02] text-[#FC4C02] bg-[#FC4C02]/10' : ''}" style="border-color: ${act.kudosGiven ? '#FC4C02' : 'var(--border-color)'};">
+                  <span>👍</span>
+                  <span>${act.kudos} Kudos</span>
+                </button>
+                <span style="color: var(--text-secondary);">${act.comments.length} Comments</span>
+              </div>
+            </div>
+
+            <!-- Comments List & Input -->
+            <div class="space-y-2 pt-2 border-t text-xs" style="border-color: var(--border-color);">
+              ${act.comments.map(c => `
+                <div><span class="font-bold">${escapeHTML(c.author)}:</span> <span>${escapeHTML(c.text)}</span></div>
+              `).join("")}
+              <form onsubmit="addComment(event, '${act.id}')" class="flex space-x-2 pt-1">
+                <input type="text" placeholder="Add a comment..." required class="flex-1 border rounded px-2.5 py-1.5 bg-transparent text-xs" style="border-color: var(--border-color);" />
+                <button type="submit" class="text-orange-brand font-bold px-2">Post</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderChallenges(totalKm, totalElev) {
+      const challenges = [
+        { title: "December 100K Distance", current: totalKm, target: 100, unit: "km" },
+        { title: "500m Climbing Challenge", current: totalElev, target: 500, unit: "m" }
+      ];
+
+      const sidebarHTML = challenges.map(c => {
+        const pct = Math.min(100, Math.round((c.current / c.target) * 100));
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${c.title}</span>
+              <span class="text-orange-brand">${pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+              <div class="h-full bg-[#FC4C02]" style="width: ${pct}%;"></div>
+            </div>
+            <div class="text-[11px] mt-1" style="color: var(--text-secondary);">${c.current.toFixed(1)} / ${c.target} ${c.unit}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("sidebar-challenges").innerHTML = sidebarHTML;
+      document.getElementById("full-challenges-grid").innerHTML = challenges.map(c => {
+        const pct = Math.min(100, Math.round((c.current / c.target) * 100));
+        return `
+          <div class="border rounded p-4 space-y-2" style="border-color: var(--border-color);">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-base">${c.title}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-[#FC4C02]/15 text-[#FC4C02]">Active</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+              <div class="h-full bg-[#FC4C02]" style="width: ${pct}%;"></div>
+            </div>
+            <div class="flex justify-between text-xs" style="color: var(--text-secondary);">
+              <span>Progress: ${c.current.toFixed(1)} ${c.unit}</span>
+              <span>Goal: ${c.target} ${c.unit} (${pct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrainingLog() {
+      const tbody = document.getElementById("training-log-tbody");
+      tbody.innerHTML = state.activities.map(act => `
+        <tr>
+          <td class="py-2.5 px-3 font-semibold">${act.type}</td>
+          <td class="py-2.5 px-3 text-xs" style="color: var(--text-secondary);">${act.date}</td>
+          <td class="py-2.5 px-3 font-medium">${escapeHTML(act.title)}</td>
+          <td class="py-2.5 px-3 font-bold">${Number(act.distanceKm).toFixed(1)} km</td>
+          <td class="py-2.5 px-3">${act.durationMins} mins</td>
+          <td class="py-2.5 px-3">${act.elevationM} m</td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="deleteActivity('${act.id}')" class="text-xs text-red-500 hover:underline">Remove</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // Interactions
+    function toggleKudos(id) {
+      const act = state.activities.find(a => a.id === id);
+      if (!act) return;
+      act.kudosGiven = !act.kudosGiven;
+      act.kudos += act.kudosGiven ? 1 : -1;
+      persistState();
+      renderFeed();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const input = e.target.querySelector("input");
+      const text = input.value.trim();
+      if (!text) return;
+      const act = state.activities.find(a => a.id === id);
+      if (act) {
+        act.comments.push({ author: "David", text });
+        persistState();
+        renderFeed();
+      }
+    }
+
+    function deleteActivity(id) {
+      state.activities = state.activities.filter(a => a.id !== id);
+      persistState();
+      syncUI();
+    }
+
+    function editWeeklyGoal() {
+      const val = prompt("Set David's weekly distance goal (km):", state.weeklyGoalKm);
+      if (val && !isNaN(val) && Number(val) > 0) {
+        state.weeklyGoalKm = Number(val);
+        persistState();
+        syncUI();
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      persistState();
+      syncUI();
+    }
+
+    function switchView(view) {
+      ["feed", "log", "challenges"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+        const deskTab = document.getElementById(`tab-${v}`);
+        const mobTab = document.getElementById(`mob-tab-${v}`);
+        if (deskTab) deskTab.classList.toggle("active", v === view);
+        if (mobTab) mobTab.classList.toggle("active", v === view);
+      });
+    }
+
+    // Modal & Live Stopwatch
+    let liveInterval = null;
+    let liveSeconds = 0;
+
+    function openRecordModal() {
+      document.getElementById("act-date").valueAsDate = new Date();
+      document.getElementById("record-modal").classList.remove("hidden");
+    }
+
+    function closeRecordModal() {
+      document.getElementById("record-modal").classList.add("hidden");
+    }
+
+    function setModalMode(mode) {
+      const isLive = mode === "live";
+      document.getElementById("live-tracker-box").classList.toggle("hidden", !isLive);
+      document.getElementById("mode-live-btn").className = isLive ? "py-2.5 bg-[#FC4C02] text-white" : "py-2.5";
+      document.getElementById("mode-manual-btn").className = !isLive ? "py-2.5 bg-[#FC4C02] text-white" : "py-2.5";
+    }
+
+    function toggleLiveTimer() {
+      const btn = document.getElementById("live-start-btn");
+      if (liveInterval) {
+        clearInterval(liveInterval);
+        liveInterval = null;
+        btn.textContent = "Resume Workout";
+      } else {
+        btn.textContent = "Pause";
+        liveInterval = setInterval(() => {
+          liveSeconds++;
+          const hrs = String(Math.floor(liveSeconds / 3600)).padStart(2, "0");
+          const mins = String(Math.floor((liveSeconds % 3600) / 60)).padStart(2, "0");
+          const secs = String(liveSeconds % 60).padStart(2, "0");
+          document.getElementById("live-timer-display").textContent = `${hrs}:${mins}:${secs}`;
+          const estKm = (liveSeconds * 0.0032).toFixed(2);
+          document.getElementById("live-dist-display").textContent = `${estKm} km`;
+          document.getElementById("live-cal-display").textContent = `${Math.round(liveSeconds * 0.16)} kcal`;
+        }, 1000);
+      }
+    }
+
+    function finishLiveTimer() {
+      if (liveInterval) {
+        clearInterval(liveInterval);
+        liveInterval = null;
+      }
+      document.getElementById("act-mins").value = Math.max(1, Math.round(liveSeconds / 60));
+      document.getElementById("act-dist").value = Math.max(0.1, (liveSeconds * 0.0032).toFixed(1));
+      setModalMode("manual");
+    }
+
+    function saveActivity(e) {
+      e.preventDefault();
+      const type = document.getElementById("act-type").value;
+      const date = document.getElementById("act-date").value;
+      const title = document.getElementById("act-title").value.trim();
+      const distanceKm = parseFloat(document.getElementById("act-dist").value) || 0;
+      const durationMins = parseInt(document.getElementById("act-mins").value, 10) || 1;
+      const elevationM = parseInt(document.getElementById("act-elev").value, 10) || 0;
+      const photoFile = document.getElementById("act-photo").files[0];
+
+      const commitActivity = (photoDataUrl) => {
+        state.activities.unshift({
+          id: "act_" + Date.now(),
+          type,
+          title,
+          date,
+          distanceKm,
+          durationMins,
+          elevationM,
+          kudos: 1,
+          kudosGiven: false,
+          photo: photoDataUrl,
+          routePoints: "10,60 40,25 85,40 130,15 170,45 190,20",
+          comments: []
+        });
+        persistState();
+        syncUI();
+        e.target.reset();
+        closeRecordModal();
+      };
+
+      if (photoFile) {
+        const reader = new FileReader();
+        reader.onload = (ev) => commitActivity(ev.target.result);
+        reader.readAsDataURL(photoFile);
+      } else {
+        commitActivity(null);
+      }
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "david_fitness_tracker_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Initialize
+    syncUI();
+  </script>
+</body>
+</html>
