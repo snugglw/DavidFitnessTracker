@@ -1,0 +1,61 @@
+{
+  "appName": "DAVID Fitness Tracker",
+  "brandColor": "#FC4C02",
+  "athlete": {
+    "name": "David",
+    "location": "Ibadan, Nigeria",
+    "weeklyGoalKm": 40.0,
+    "avatarPlaceholder": "user_uploaded_photo.jpg"
+  },
+  "challenges": [
+    {
+      "id": "ch_1",
+      "title": "December 100K Run Challenge",
+      "targetKm": 100,
+      "completedKm": 32.5,
+      "status": "active"
+    },
+    {
+      "id": "ch_2",
+      "title": "500m Elevation Gain Challenge",
+      "targetElevationM": 500,
+      "completedElevationM": 210,
+      "status": "active"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act_1",
+      "type": "Run",
+      "title": "Morning Tempo Run",
+      "date": "2026-12-08T06:30:00Z",
+      "distanceKm": 8.4,
+      "durationSec": 2520,
+      "paceMinPerKm": "5:00",
+      "elevationGainM": 85,
+      "calories": 580,
+      "avgHeartRate": 158,
+      "kudos": 14,
+      "comments": [
+        {
+          "user": "Sarah K.",
+          "text": "Strong pace this morning!"
+        }
+      ]
+    },
+    {
+      "id": "act_2",
+      "type": "Ride",
+      "title": "Evening Endurance Loop",
+      "date": "2026-12-06T17:15:00Z",
+      "distanceKm": 24.1,
+      "durationSec": 3300,
+      "avgSpeedKmh": 26.3,
+      "elevationGainM": 125,
+      "calories": 640,
+      "avgHeartRate": 142,
+      "kudos": 21,
+      "comments": []
+    }
+  ]
+}
